@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Planejador de Social Media</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1100px;
+            margin: 40px auto;
+        }
+
+        #clientes button {
+            margin: 5px;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            margin: 10px 0;
+            padding: 10px;
+            font-size: 16px;
+        }
+
+        textarea {
+            min-height: 120px;
+        }
+
+        #posts {
+            margin-top: 30px;
+        }
+
+        .card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .card h3 {
+            margin-top: 0;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <h1>Planejador de Conteúdo</h1>
+
+    <h2>Selecione um cliente</h2>
+
+    <div id="clientes"></div>
+
+    <h2>Mês do planejamento</h2>
+
+    <input
+        id="mes"
+        placeholder="Ex.: Outubro de 2026">
+
+    <h2>Campanhas (opcional)</h2>
+
+    <textarea
+        id="campanhas"
+        placeholder="Ex.: Pizza em dobro toda terça e Black Friday"></textarea>
+
+    <button onclick="gerar()">
+        Gerar planejamento
+    </button>
+
+    <hr>
+
+    <div id="posts"></div>
+
+    <script>
+
+        const clientes = [
+
+            {
+                empresa: "Pizza Napoli",
+                segmento: "Pizzaria",
+                descricao: "Pizzaria artesanal",
+                cidade: "Pelotas",
+                publico: "Famílias"
+            },
+
+            {
+                empresa: "27 Fitness",
+                segmento: "Academia",
+                descricao: "Academia premium",
+                cidade: "Pelotas",
+                publico: "18 a 45 anos"
+            }
+
+        ];
+
+        let clienteSelecionado = null;
+
+        const divClientes = document.getElementById("clientes");
+
+        clientes.forEach(cliente => {
+
+            const botao = document.createElement("button");
+
+            botao.innerText = cliente.empresa;
+
+            botao.onclick = () => {
+
+                clienteSelecionado = cliente;
+
+                document.querySelectorAll("#clientes button")
+                    .forEach(btn => btn.style.background = "");
+
+                botao.style.background = "#9fd4ff";
+
+            };
+
+            divClientes.appendChild(botao);
+
+        });
+
+        async function gerar() {
+
+            if (!clienteSelecionado) {
+
+                alert("Selecione um cliente.");
+
+                return;
+
+            }
+
+            const response = await fetch("/api/planejamento", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+
+                    cliente: clienteSelecionado,
+
+                    mes: document.getElementById("mes").value,
+
+                    campanhas: document.getElementById("campanhas").value
+
+                })
+
+            });
+
+            const dados = await response.json();
+
+            if (!response.ok) {
+
+                alert(dados.erro);
+
+                return;
+
+            }
+
+            criarCards(dados.posts);
+
+        }
+
+        function criarCards(posts) {
+
+            const container = document.getElementById("posts");
+
+            container.innerHTML = "";
+
+            posts.forEach(post => {
+
+                const card = document.createElement("div");
+
+                card.className = "card";
+
+                card.innerHTML = `
+                    <h3>${post.data}</h3>
+
+                    <p><strong>Tema:</strong> ${post.tema}</p>
+
+                    <p><strong>Copywriting:</strong><br>${post.copywriting}</p>
+
+                    <p><strong>Legenda:</strong><br>${post.legenda}</p>
+
+                    <p><strong>CTA:</strong> ${post.cta}</p>
+                `;
+
+                container.appendChild(card);
+
+            });
+
+        }
+
+    </script>
+
+</body>
+
+</html>

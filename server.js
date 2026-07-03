@@ -10,7 +10,6 @@ const API_KEY = process.env.OPENROUTER_API_KEY;
 const MODEL = "openai/gpt-oss-120b:free";
 
 if (!API_KEY) {
-    console.error("Configure OPENROUTER_API_KEY no .env");
     process.exit(1);
 }
 
@@ -29,13 +28,13 @@ app.post("/api/planejamento", async (req, res) => {
 
     try {
 
-        console.log("Recebeu requisição");
+        console.log("recebeu requisição");
 
         const { cliente, mes, campanhas } = req.body;
 
         if (!cliente) {
             return res.status(400).json({
-                erro: "Cliente não informado."
+                erro: "cliente não informado."
             });
         }
 
@@ -103,7 +102,7 @@ ${campanhas || "Nenhuma"}
 
         }
 
-        console.log("Resposta recebida");
+        console.log("resposta recebida");
 
         const data = await response.json();
 
